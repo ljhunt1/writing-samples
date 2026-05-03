@@ -1,0 +1,32 @@
+Here is a sketch of a research proposal. Topic is LLM cyber capabilities.
+
+------
+
+# What happens to the vulnerabilities as we spend more tokens fixing them?
+
+In spring of 2026, LLM cyber capabilities crossed a threshold where it became possible to find exploits in hardened production systems using a frontier model, ~$10k of tokens, and minimal human expertise. This likely marks the beginning of a regime change in vulnerability finding, moving us from a world of finite input capacity (human experts, time) and defense in obscurity, to a world where inputs are scalable commodities (model access, tokens aka dollars). The long-run equilibrium of this new regime is not yet well understood - for example we do not know whether it will favor attackers or defenders.
+
+One question we can ask about this equilibrium is: what is the distribution of vulnerabilities in a large codebase as a function of how hard they are to find using an LLM? Or put another way, how does the rate of vulnerability discovery decay as we repeatedly use an LLM to harden a codebase (and how does this change as we increase model strength)? One can imagine an extreme world where the vulnerabilities “run out” - with a sufficiently strong model and sufficiently many tokens one can make a system “100% secure”. Or one can imagine a contrasting extreme world in which the vulnerabilities “go on forever” - there are an enormous number of vulns at basically every level of complexity, and as you keep hardening a system with stronger models, the next gen models keep finding more exploits.
+
+With vuln-finding “commodified”, we can more easily gather empirical evidence toward this question. Here is a simple experiment:
+1. Choose a strong model, e.g. Claude Opus 4.7 or Mythos
+2. Choose a large, reasonably hardened, real codebase, e.g. Firefox
+3. Choose a simple methodology for finding bugs which scales with token budget, e.g. “pick a random file, run this simple prompt, let the model work until X tokens. Repeat this until entire token budget is spent”
+4. Run this methodology for a large token budget. Fix each vuln as you find it, hardening the codebase iteratively
+5. Make a graph: x-axis = tokens spent. Y-axis = total # of vulns found. Or, Y-axis = estimated arrival rate of vulns per token (so we get a nice line that decays)
+6. Do this a few times for the same model+codebase+methodology if it’s noisy
+
+My mental model is that this might behave like a “coupon collector’s problem”, where there is a fixed set of vulns that a given model+methodology is capable of finding, each run has some likelihood of finding each vuln, and you can’t find the same one twice so the arrival rate decays. I hypothesize that with enough data and a large enough codebase you’d get nice decay curve consistent with a fairly simple statistical model. Who knows, maybe there’s even some symmetry where the next vuln’s expected $ cost is some clean function of the total $ spent so far (I think this would be kind of bleak for cyber security, since it would put attackers and defenders on roughly equal footing in a game with no clear way out).
+
+I would want to know 1) what does the decay curve look like, but especially 2) how does this curve change as models get stronger (does it just find them faster, or does the universe of findable vulns keep growing)?
+
+I believe this work fits into an existing field called software reliability growth modeling. The shift from humans to LLMs both increases the stakes of this research and makes it easier to gather empirical data.
+
+Methodological details and challenges:
+* I think with mythos on a large codebase like Firefox, this experiment might cost millions of dollars to run? Envelope math: $20k to find a zero day in FreeBSD, probably way less for Firefox ($2k? Very low confidence), but we need dozens of vulns to get a good curve and they get progressively harder to find, so maybe $4k/vuln avg * 50 vulns * 5 runs? Worth trying it with a weaker model on a smaller codebase
+* Two steps which add substantial overhead and would be important get right: verifying the model’s vulns are real, and patching them in a realistic way
+* The vuln fixes can’t be in the training data. This is inconvenient because we may prefer to run frontier models against older, less hardened code commits to get longer vuln-arrival-time decay curves
+
+Some limitations of this experiment:
+* I would expect different codebases (size, age) to have different dynamics
+* The LLM harness described is rudimentary (simple prompt, look autonomously for vulns, no human in the loop). Anthropic showed mythos can find vulnerabilities with a similar harness, but it’s probably unrealistic for how an attacker would behave
