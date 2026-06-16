@@ -1,6 +1,6 @@
 Here is a rough sketch of an mechinterp research direction I think would be interesting about NLA's (https://transformer-circuits.pub/2026/nla/).
 
-I have read only the first 10% of the NLA paper and am not confidenet this proposal is a) coherent, and b) not already investigated. Sketching it anyway.
+I have read only the first 10% of the NLA paper and am not confident this proposal is a) coherent, and b) not already investigated. Sketching it anyway.
 
 ---------------------
 
